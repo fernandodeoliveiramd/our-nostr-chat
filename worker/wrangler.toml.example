@@ -1,0 +1,11 @@
+name = "dunas-chat-preview"
+main = "index.ts"
+compatibility_date = "2025-05-01"
+
+routes = [
+  { pattern = "preview.exemplo.com", custom_domain = true }
+]
+
+[vars]
+# Origem exata do app no Cloudflare Pages (sem barra no final; nunca use "*").
+ALLOWED_ORIGIN = "https://app.exemplo.com"

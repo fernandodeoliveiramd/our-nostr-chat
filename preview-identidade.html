@@ -1,0 +1,764 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="author" content="Grok (xAI)">
+<title>Dunas Chat — Identidade Flúor</title>
+<style>
+  :root {
+    --background: #ffffff;
+    --foreground: #1b1a1e;
+    --card: #ffffff;
+    --card-foreground: #1b1a1e;
+    --popover: #ffffff;
+    --primary: #ff4278;
+    --primary-foreground: #121217;
+    --secondary: #efeff1;
+    --secondary-foreground: #1b1a1e;
+    --muted: #f4f4f6;
+    --muted-foreground: #53515c;
+    --accent: #8a0f51;
+    --destructive: #b81f14;
+    --border: #e1e1e5;
+    --input: #706f7b;
+    --ring: #121217;
+    --success: #0c6e4a;
+    --warning: #854700;
+    --warning-bg: rgba(133, 71, 0, 0.12);
+    --reaction: #ffe1e9;
+    --shadow-card: 0 8px 24px -6px rgb(18 18 23 / 0.08), 0 2px 6px rgb(18 18 23 / 0.04);
+    --shadow-welcome: 0 18px 40px rgb(18 18 23 / 0.16);
+    --shadow-fab: 0 10px 24px -6px rgb(255 66 120 / 0.45), 0 4px 10px rgb(18 18 23 / 0.2);
+    color-scheme: light;
+  }
+  html.dark {
+    --background: #111113;
+    --foreground: #f5f3f7;
+    --card: #1b1b1d;
+    --card-foreground: #f5f3f7;
+    --popover: #222225;
+    --primary: #ff4278;
+    --primary-foreground: #121217;
+    --secondary: #2c2c30;
+    --secondary-foreground: #f5f3f7;
+    --muted: #27272a;
+    --muted-foreground: #c5c1cd;
+    --accent: #ff8fcb;
+    --destructive: #fb7560;
+    --border: #313135;
+    --input: #71717a;
+    --ring: #ffffff;
+    --success: #59cf98;
+    --warning: #f8b44f;
+    --warning-bg: rgba(248, 180, 79, 0.16);
+    --reaction: #4a1d2b;
+    --shadow-card: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-welcome: 0 18px 40px rgb(0 0 0 / 0.45);
+    --shadow-fab: 0 10px 24px -6px rgb(255 66 120 / 0.35), 0 4px 10px rgb(0 0 0 / 0.4);
+    color-scheme: dark;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: "Avenir Next", "Segoe UI", system-ui, -apple-system, sans-serif;
+    line-height: 1.45;
+    min-width: 320px;
+  }
+  button, input { font: inherit; color: inherit; }
+  :focus { outline: none; }
+  :focus-visible, .mostrar-foco {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  svg.icone { display: block; }
+  .barra-topo {
+    height: 4px;
+    background: var(--primary);
+  }
+  .doc {
+    max-width: 1120px;
+    margin: 0 auto;
+    padding: 28px 20px 80px;
+  }
+  .topo-doc {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 16px 24px;
+    align-items: flex-end;
+    justify-content: space-between;
+    margin-bottom: 28px;
+  }
+  .marca-doc { display: flex; gap: 12px; align-items: center; }
+  h1 { font-size: 28px; line-height: 1.1; letter-spacing: -0.03em; margin: 0; }
+  .olho { margin: 4px 0 0; color: var(--muted-foreground); font-size: 14px; }
+  .autor { margin: 8px 0 0; font-size: 13px; }
+  .toggle {
+    min-height: 44px;
+    padding: 0 16px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    cursor: pointer;
+  }
+  h2 { font-size: 20px; letter-spacing: -0.02em; margin: 36px 0 8px; }
+  .nota { color: var(--muted-foreground); font-size: 14px; margin: 0 0 16px; max-width: 68ch; }
+  .fila-icones, .fila-avatares, .swatches, .galeria {
+    display: flex;
+    gap: 16px;
+    flex-wrap: wrap;
+    align-items: flex-end;
+  }
+  figure { margin: 0; text-align: center; font-size: 12px; color: var(--muted-foreground); }
+  figcaption { margin-top: 6px; }
+  .recorte { overflow: hidden; background: var(--primary); }
+  .recorte.circulo { border-radius: 50%; }
+  .recorte.squircle { border-radius: 22%; }
+  .swatch {
+    width: 148px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card);
+  }
+  .swatch .cor { height: 64px; }
+  .swatch p { margin: 0; padding: 8px 10px 10px; font-size: 12px; line-height: 1.35; }
+  .swatch strong { display: block; font-size: 13px; }
+  .avatar {
+    width: 48px; height: 48px; border-radius: 50%;
+    display: grid; place-items: center;
+    color: #fff; font-weight: 650; font-size: 14px;
+  }
+  .avatar span { display: block; margin-top: 6px; color: var(--muted-foreground); font-size: 11px; font-weight: 500; text-align: center; }
+  .pessoa { width: 64px; }
+  .device { width: max-content; border: 1px solid var(--border); border-radius: 28px; overflow: hidden; background: var(--background); }
+  .screen { width: 360px; background: var(--background); color: var(--foreground); position: relative; }
+  .screen.feed, .screen.conta { height: 700px; overflow: auto; }
+.screen.feed { position: relative; overflow: hidden; }
+.feed-scroll { height: 100%; overflow: auto; scrollbar-width: none; padding-bottom: 72px; }
+.feed-scroll::-webkit-scrollbar { display: none; }
+.screen.feed .fab { position: absolute; right: 16px; bottom: 16px; margin: 0; float: none; }
+  .screen.welcome { min-height: 640px; }
+  .faixa {
+    height: 220px;
+    background: #ff4278;
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+    padding-top: 36px;
+  }
+  .cartao-entrada {
+    margin: -56px 20px 28px;
+    background: var(--card);
+    color: var(--card-foreground);
+    border-radius: 28px;
+    padding: 28px 24px 22px;
+    box-shadow: var(--shadow-welcome);
+  }
+  .cartao-entrada h3 {
+    margin: 0 0 16px;
+    font-size: 30px;
+    line-height: 1.15;
+    letter-spacing: -0.025em;
+    font-weight: 650;
+  }
+  .campo, .senha {
+    width: 100%;
+    min-height: 48px;
+    border-radius: 12px;
+    border: 1px solid var(--input);
+    background: var(--background);
+    padding: 0 14px;
+    font-size: 16px;
+  }
+  .campo::placeholder, .senha::placeholder { color: var(--muted-foreground); opacity: 1; }
+  .cta, .baixar {
+    width: 100%;
+    min-height: 52px;
+    margin-top: 12px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 16px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .cta:hover, .baixar:hover, .fab:hover { box-shadow: inset 0 0 0 100px rgb(18 18 23 / 0.06), var(--shadow-fab); }
+  .cta:hover, .baixar:hover { box-shadow: inset 0 0 0 100px rgb(18 18 23 / 0.06); }
+  .cta:active, .baixar:active { transform: scale(0.99); }
+  .ja-tenho {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
+    margin-top: 4px;
+    color: var(--muted-foreground);
+    font-size: 14px;
+  }
+  .topo-app {
+    position: sticky;
+    top: 0;
+    z-index: 2;
+    height: 56px;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 0 12px;
+    background: color-mix(in srgb, var(--background) 92%, transparent);
+    border-bottom: 1px solid var(--border);
+    backdrop-filter: blur(10px);
+  }
+  .topo-app strong { font-size: 18px; letter-spacing: -0.02em; font-weight: 650; }
+  .spacer { flex: 1; }
+  .icone-app { border-radius: 8px; }
+  .btn-topo {
+    min-height: 44px;
+    min-width: 44px;
+    border: 0;
+    background: transparent;
+    border-radius: 12px;
+    padding: 0 8px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    cursor: pointer;
+    color: var(--foreground);
+    font-size: 14px;
+  }
+  .selo {
+    min-width: 18px;
+    height: 18px;
+    padding: 0 5px;
+    border-radius: 999px;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    font-size: 11px;
+    font-weight: 700;
+    display: inline-grid;
+    place-items: center;
+  }
+  .aviso {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 8px 16px;
+    background: var(--warning-bg);
+    border-bottom: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+    font-size: 14px;
+  }
+  .aviso button {
+    min-height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--warning);
+    font-weight: 700;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+    cursor: pointer;
+    padding: 0 4px;
+  }
+  .post { padding: 16px 16px 12px; }
+  .post + .post { border-top: 1px solid var(--border); }
+  .quem { display: flex; align-items: center; gap: 10px; }
+  .quem .avatar { width: 36px; height: 36px; font-size: 12px; }
+  .quem b { font-size: 14px; }
+  .quem time, .dom { color: var(--muted-foreground); font-size: 12px; font-weight: 500; }
+  .texto { margin: 8px 0 0; font-size: 15px; line-height: 22px; }
+  .texto a { color: var(--accent); text-underline-offset: 3px; }
+  .capa {
+    display: block;
+    margin-top: 10px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    background: var(--card);
+    color: inherit;
+    text-decoration: none;
+    box-shadow: var(--shadow-card);
+  }
+  .capa svg { display: block; width: 100%; height: 132px; }
+.capa .meta { padding: 12px; }
+  .capa .tit { display: block; margin-top: 2px; font-size: 14px; font-weight: 650; line-height: 1.35; }
+  .regra {
+    display: block;
+    margin-top: 10px;
+    padding: 10px 12px 10px 14px;
+    border-radius: 0 12px 12px 0;
+    border: 1px solid var(--border);
+    border-left: 3px solid var(--primary);
+    background: var(--card);
+    text-decoration: none;
+    color: inherit;
+    box-shadow: var(--shadow-card);
+  }
+  .regra .tit { display: block; margin-top: 2px; font-size: 14px; font-weight: 650; }
+  .barra {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+  }
+  .reagir, .pilula, .coment, .emoji {
+    min-height: 44px;
+    min-width: 44px;
+    border-radius: 999px;
+    border: 1px solid var(--border);
+    background: var(--secondary);
+    color: var(--foreground);
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .reagir, .pilula, .coment { padding: 0 12px; }
+  .pilula.ativa {
+    background: var(--reaction);
+    color: var(--accent);
+    border-color: color-mix(in srgb, var(--accent) 45%, transparent);
+    font-weight: 700;
+  }
+  .coment { margin-left: auto; color: var(--muted-foreground); }
+  .picker { display: flex; gap: 6px; margin-top: 4px; }
+  .picker[hidden] { display: none; }
+  .emoji { font-size: 18px; }
+  .falha {
+    display: flex;
+    align-items: center;
+    min-height: 44px;
+    margin-top: 4px;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    color: var(--destructive);
+    font-size: 14px;
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .fab {
+    position: sticky;
+    float: right;
+    bottom: 16px;
+    right: 16px;
+    margin: -40px 16px 16px;
+    width: 56px;
+    height: 56px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--primary);
+    color: var(--primary-foreground);
+    box-shadow: var(--shadow-fab);
+    cursor: pointer;
+    z-index: 2;
+  }
+  .fab:active { transform: scale(0.96); }
+  .conta-miolo { padding: 20px 20px 28px; }
+  .perfil { display: flex; gap: 12px; align-items: center; margin-bottom: 16px; }
+  .perfil .avatar { width: 56px; height: 56px; font-size: 18px; }
+  .linha-nome { display: flex; gap: 8px; }
+  .linha-nome .campo { flex: 1; }
+  .salvar-nome {
+    min-height: 48px;
+    padding: 0 14px;
+    border-radius: 12px;
+    border: 0;
+    background: var(--secondary);
+    color: var(--secondary-foreground);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .bloco {
+    margin-top: 20px;
+    padding: 20px;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--card);
+  }
+  .bloco h3 { margin: 0 0 12px; font-size: 18px; }
+  .caixa-aviso {
+    padding: 14px;
+    border-radius: 12px;
+    background: var(--warning-bg);
+    border: 1px solid color-mix(in srgb, var(--warning) 30%, transparent);
+    font-size: 14px;
+    font-weight: 600;
+    line-height: 1.45;
+  }
+  .senha { margin-top: 10px; }
+  .sair {
+    width: 100%;
+    min-height: 44px;
+    margin-top: 12px;
+    border-radius: 12px;
+    border: 1px solid color-mix(in srgb, var(--destructive) 45%, transparent);
+    background: transparent;
+    color: var(--destructive);
+    font-weight: 650;
+    cursor: pointer;
+  }
+  .abas { display: flex; gap: 8px; margin: 8px 0 12px; flex-wrap: wrap; }
+  .abas button[aria-selected="true"] {
+    background: var(--primary);
+    color: var(--primary-foreground);
+    border-color: transparent;
+  }
+  .desktop-moldura {
+    overflow: auto;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    background: var(--background);
+  }
+  .desktop { min-width: 960px; min-height: 640px; position: relative; }
+  .desktop .col { width: 576px; margin: 0 auto; padding-bottom: 88px; }
+  .desktop .welcome { min-height: 640px; }
+  .rotulo { font-size: 12px; color: var(--muted-foreground); margin: 0 0 8px; }
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+</style>
+</head>
+<body>
+<svg width="0" height="0" aria-hidden="true" style="position:absolute">
+  <symbol id="selo" viewBox="0 0 108 108">
+    <path fill="#121217" d="M26 22h52a14 14 0 0 1 14 14v24a14 14 0 0 1-14 14H52l-16 20 4-20H26a14 14 0 0 1-14-14V36a14 14 0 0 1 14-14z"/>
+  </symbol>
+</svg>
+<div class="barra-topo"></div>
+<main class="doc">
+  <header class="topo-doc">
+    <div>
+      <div class="marca-doc">
+        <svg class="icone" width="40" height="40" viewBox="0 0 108 108" role="img" aria-label="Dunas Chat"><rect width="108" height="108" fill="#FF4278"/><use href="#selo"/></svg>
+        <div>
+          <h1>Dunas Chat</h1>
+          <p class="olho">Identidade Flúor. Um marca-texto. O resto é papel.</p>
+        </div>
+      </div>
+      <p class="autor">Criado por Grok (xAI), em 2026-12-05. Proposta visual. O app em <code>src/</code> não foi alterado.</p>
+    </div>
+    <button class="toggle" id="tema" type="button" aria-pressed="false">Ver tema escuro</button>
+  </header>
+
+  <h2>Ícone</h2>
+  <p class="nota">Campo <code>#FF4278</code>, glifo <code>#121217</code>. O maskable reduz o desenho para 0,64 e continua uma bolha dentro do círculo e do quadrado arredondado.</p>
+  <div class="fila-icones">
+    <figure>
+      <svg class="icone" width="16" height="16" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FF4278"/><use href="#selo"/></svg>
+      <figcaption>16</figcaption>
+    </figure>
+    <figure>
+      <svg class="icone" width="32" height="32" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FF4278"/><use href="#selo"/></svg>
+      <figcaption>32</figcaption>
+    </figure>
+    <figure>
+      <svg class="icone" width="192" height="192" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FF4278"/><use href="#selo"/></svg>
+      <figcaption>192 e 512</figcaption>
+    </figure>
+    <figure>
+      <div class="recorte circulo">
+        <svg class="icone" width="160" height="160" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FF4278"/><use href="#selo" transform="translate(54 54) scale(0.64) translate(-54 -54)"/></svg>
+      </div>
+      <figcaption>maskable, círculo</figcaption>
+    </figure>
+    <figure>
+      <div class="recorte squircle">
+        <svg class="icone" width="160" height="160" viewBox="0 0 108 108"><rect width="108" height="108" fill="#FF4278"/><use href="#selo" transform="translate(54 54) scale(0.64) translate(-54 -54)"/></svg>
+      </div>
+      <figcaption>maskable, squircle</figcaption>
+    </figure>
+  </div>
+
+  <h2>Paleta</h2>
+  <p class="nota">Os swatches seguem o tema do botão. theme-color de leitura: <code>#FFFFFF</code> / <code>#111113</code>. Faixa de entrada e splash: <code>#FF4278</code>.</p>
+  <div class="swatches" id="swatches"></div>
+
+  <h2>Avatares</h2>
+  <p class="nota">Sete fundos com texto branco, todos acima de 4,5:1. O rosa-flúor fica fora desta lista.</p>
+  <div class="fila-avatares" id="avatares"></div>
+
+  <h2>360 px</h2>
+  <p class="nota">A tela interna tem 360 px. Toque em Reagir para abrir as cinco reações.</p>
+  <div class="galeria">
+    <div>
+      <p class="rotulo">Boas-vindas</p>
+      <div class="device"><div class="screen welcome">
+        <div class="faixa">
+          <svg class="icone" width="64" height="64" viewBox="0 0 108 108" role="img" aria-label="Dunas Chat"><rect width="108" height="108" rx="22" fill="#FF4278"/><use href="#selo"/></svg>
+        </div>
+        <div class="cartao-entrada">
+          <h3>Como você quer ser chamado?</h3>
+          <input class="campo" type="text" placeholder="Seu nome" aria-label="Seu nome">
+          <button class="cta" type="button">Entrar</button>
+          <a class="ja-tenho" href="#conta">Já tenho conta</a>
+        </div>
+      </div></div>
+    </div>
+    <div>
+      <p class="rotulo">Feed</p>
+      <div class="device"><div class="screen feed">
+        <div class="feed-scroll">
+        <div class="topo-app">
+          <svg class="icone icone-app" width="28" height="28" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="18" fill="#FF4278"/><use href="#selo"/></svg>
+          <strong>Dunas Chat</strong>
+          <span class="spacer"></span>
+          <button class="btn-topo" type="button">Pedidos <span class="selo">2</span></button>
+          <button class="btn-topo" type="button" aria-label="Conta"><span class="avatar" style="width:28px;height:28px;font-size:11px;background:#1e4cb8">MA</span></button>
+        </div>
+        <div class="aviso">Salve sua conta para não perder o acesso. <button type="button">Salvar</button></div>
+        <article class="post">
+          <div class="quem"><span class="avatar" style="background:#157955">MA</span><b>Marina</b><time>· há 12 min</time></div>
+          <p class="texto">Gente, esse vídeo ensina o pão de forma sem sovar. Fiz ontem e deu certo.</p>
+          <a class="capa" href="#video">
+            <svg viewBox="0 0 320 180" width="100%" height="auto" aria-hidden="true">
+              <rect width="320" height="180" fill="#3a2a28"/>
+              <rect x="0" y="110" width="320" height="70" fill="#5a3e36"/>
+              <circle cx="70" cy="78" r="26" fill="#c4a090"/>
+              <rect x="120" y="48" width="150" height="78" rx="8" fill="#6e4e44"/>
+              <circle cx="160" cy="90" r="26" fill="rgba(0,0,0,.45)"/>
+              <polygon points="152,76 152,104 176,90" fill="#fff"/>
+            </svg>
+            <span class="meta"><span class="dom">youtube.com</span><span class="tit">Pão de forma sem sovar</span></span>
+          </a>
+          <div class="barra">
+            <button class="reagir" type="button" aria-expanded="false" data-reagir>Reagir</button>
+            <button class="pilula ativa" type="button" aria-pressed="true" aria-label="Reagir com coração, 3">❤️ 3</button>
+            <button class="pilula" type="button" aria-label="Reagir com joinha, 1">👍 1</button>
+            <button class="coment" type="button">💬 4</button>
+          </div>
+          <div class="picker" hidden data-picker>
+            <button class="emoji" type="button" aria-label="Reagir com coração">❤️</button>
+            <button class="emoji" type="button" aria-label="Reagir com joinha">👍</button>
+            <button class="emoji" type="button" aria-label="Reagir com risada">😂</button>
+            <button class="emoji" type="button" aria-label="Reagir com surpresa">😮</button>
+            <button class="emoji" type="button" aria-label="Reagir com obrigado">🙏</button>
+          </div>
+        </article>
+        <article class="post">
+          <div class="quem"><span class="avatar" style="background:#935f06">PA</span><b>Paulo</b><time>· há 1 h</time></div>
+          <p class="texto">O horário de domingo continua 10h. Quem puder, leva suco.</p>
+          <a class="regra" href="#lista"><span class="dom">receitas.example</span><span class="tit">Lista do suco de domingo</span></a>
+          <div class="barra">
+            <button class="reagir" type="button" aria-expanded="false" data-reagir>Reagir</button>
+            <button class="coment" type="button">Comentar</button>
+          </div>
+          <div class="picker" hidden data-picker>
+            <button class="emoji" type="button" aria-label="Reagir com coração">❤️</button>
+            <button class="emoji" type="button" aria-label="Reagir com joinha">👍</button>
+            <button class="emoji" type="button" aria-label="Reagir com risada">😂</button>
+            <button class="emoji" type="button" aria-label="Reagir com surpresa">😮</button>
+            <button class="emoji" type="button" aria-label="Reagir com obrigado">🙏</button>
+          </div>
+        </article>
+        <article class="post">
+          <div class="quem"><span class="avatar" style="background:#622dbe">LU</span><b>Lúcia</b><time>· agora</time></div>
+          <p class="texto">Chego uns minutos atrasado.</p>
+          <button class="falha" type="button">Não enviado. Toque para tentar de novo.</button>
+        </article>
+        </div>
+        <button class="fab" type="button" aria-label="Publicar">
+          <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#121217" stroke-width="2.4" stroke-linecap="round"/></svg>
+        </button>
+      </div></div>
+    </div>
+    <div>
+      <p class="rotulo" id="conta">Conta</p>
+      <div class="device"><div class="screen conta">
+        <div class="topo-app">
+          <button class="btn-topo" type="button" aria-label="Voltar">←</button>
+          <strong>Conta</strong>
+        </div>
+        <div class="conta-miolo">
+          <div class="perfil"><span class="avatar" style="background:#1e4cb8">MA</span><div><b>Marina Alves</b><div class="dom">Conta neste aparelho</div></div></div>
+          <div class="linha-nome">
+            <input class="campo mostrar-foco" type="text" value="Marina Alves" aria-label="Seu nome">
+            <button class="salvar-nome" type="button">Salvar nome</button>
+          </div>
+          <section class="bloco">
+            <h3>Salvar minha conta</h3>
+            <p class="caixa-aviso">Sem este arquivo e a senha, não é possível recuperar a conta se você trocar ou perder o aparelho.</p>
+            <input class="senha" type="password" placeholder="Senha" aria-label="Senha">
+            <input class="senha" type="password" placeholder="Repita a senha" aria-label="Repita a senha">
+            <button class="baixar" type="button">Baixar minha-conta.txt</button>
+            <button class="sair" type="button">Sair</button>
+          </section>
+        </div>
+      </div></div>
+    </div>
+  </div>
+
+  <h2>Desktop</h2>
+  <p class="nota">A coluna do feed fica em 576 px. A entrada continua um cartão de 490 px no centro da faixa flúor.</p>
+  <div class="abas" role="tablist">
+    <button class="toggle" type="button" role="tab" aria-selected="true" data-tab="d-feed">Feed</button>
+    <button class="toggle" type="button" role="tab" aria-selected="false" data-tab="d-boas">Boas-vindas</button>
+    <button class="toggle" type="button" role="tab" aria-selected="false" data-tab="d-conta">Conta</button>
+  </div>
+  <div class="desktop-moldura">
+    <div class="desktop" id="d-feed">
+      <div class="topo-app">
+        <svg class="icone icone-app" width="28" height="28" viewBox="0 0 108 108" aria-hidden="true"><rect width="108" height="108" rx="18" fill="#FF4278"/><use href="#selo"/></svg>
+        <strong>Dunas Chat</strong>
+        <span class="spacer"></span>
+        <button class="btn-topo" type="button">Pedidos <span class="selo">2</span></button>
+        <button class="btn-topo" type="button" aria-label="Conta"><span class="avatar" style="width:28px;height:28px;font-size:11px;background:#1e4cb8">MA</span></button>
+      </div>
+      <div class="col">
+        <div class="aviso">Salve sua conta para não perder o acesso. <button type="button">Salvar</button></div>
+        <article class="post">
+          <div class="quem"><span class="avatar" style="background:#157955">MA</span><b>Marina</b><time>· há 12 min</time></div>
+          <p class="texto">Gente, esse vídeo ensina o pão de forma sem sovar. Fiz ontem e deu certo. <a href="#video">youtube.com/watch?v=pao</a></p>
+          <a class="capa" href="#video">
+            <svg viewBox="0 0 320 180" width="100%" aria-hidden="true">
+              <rect width="320" height="180" fill="#3a2a28"/>
+              <rect x="0" y="110" width="320" height="70" fill="#5a3e36"/>
+              <circle cx="70" cy="78" r="26" fill="#c4a090"/>
+              <rect x="120" y="48" width="150" height="78" rx="8" fill="#6e4e44"/>
+              <circle cx="160" cy="90" r="26" fill="rgba(0,0,0,.45)"/>
+              <polygon points="152,76 152,104 176,90" fill="#fff"/>
+            </svg>
+            <span class="meta"><span class="dom">youtube.com</span><span class="tit">Pão de forma sem sovar</span></span>
+          </a>
+          <div class="barra">
+            <button class="reagir" type="button" aria-expanded="false" data-reagir>Reagir</button>
+            <button class="pilula ativa" type="button" aria-pressed="true">❤️ 3</button>
+            <button class="pilula" type="button">👍 1</button>
+            <button class="coment" type="button">💬 4</button>
+          </div>
+          <div class="picker" hidden data-picker>
+            <button class="emoji" type="button" aria-label="Reagir com coração">❤️</button>
+            <button class="emoji" type="button" aria-label="Reagir com joinha">👍</button>
+            <button class="emoji" type="button" aria-label="Reagir com risada">😂</button>
+            <button class="emoji" type="button" aria-label="Reagir com surpresa">😮</button>
+            <button class="emoji" type="button" aria-label="Reagir com obrigado">🙏</button>
+          </div>
+        </article>
+        <article class="post">
+          <div class="quem"><span class="avatar" style="background:#935f06">PA</span><b>Paulo</b><time>· há 1 h</time></div>
+          <p class="texto">O horário de domingo continua 10h. Quem puder, leva suco.</p>
+          <a class="regra" href="#lista"><span class="dom">receitas.example</span><span class="tit">Lista do suco de domingo</span></a>
+          <div class="barra">
+            <button class="reagir" type="button" aria-expanded="false" data-reagir>Reagir</button>
+            <button class="coment" type="button">Comentar</button>
+          </div>
+          <div class="picker" hidden data-picker></div>
+        </article>
+      </div>
+      <button class="fab" type="button" aria-label="Publicar" style="position:absolute;float:none;right:24px;bottom:24px;margin:0">
+        <svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14" stroke="#121217" stroke-width="2.4" stroke-linecap="round"/></svg>
+      </button>
+    </div>
+    <div class="desktop welcome" id="d-boas" hidden>
+      <div class="faixa" style="height:280px;align-items:center;padding-top:0">
+        <svg class="icone" width="72" height="72" viewBox="0 0 108 108" role="img" aria-label="Dunas Chat"><rect width="108" height="108" rx="22" fill="#FF4278"/><use href="#selo"/></svg>
+      </div>
+      <div class="cartao-entrada" style="max-width:490px;margin-left:auto;margin-right:auto">
+        <h3>Como você quer ser chamado?</h3>
+        <input class="campo" type="text" placeholder="Seu nome" aria-label="Seu nome">
+        <button class="cta" type="button">Entrar</button>
+        <a class="ja-tenho" href="#conta">Já tenho conta</a>
+      </div>
+    </div>
+    <div class="desktop" id="d-conta" hidden>
+      <div class="topo-app"><strong style="margin-left:8px">Conta</strong></div>
+      <div class="col conta-miolo">
+        <div class="perfil"><span class="avatar" style="background:#1e4cb8">MA</span><div><b>Marina Alves</b><div class="dom">Conta neste aparelho</div></div></div>
+        <div class="linha-nome">
+          <input class="campo" type="text" value="Marina Alves" aria-label="Seu nome">
+          <button class="salvar-nome" type="button">Salvar nome</button>
+        </div>
+        <section class="bloco">
+          <h3>Salvar minha conta</h3>
+          <p class="caixa-aviso">Sem este arquivo e a senha, não é possível recuperar a conta se você trocar ou perder o aparelho.</p>
+          <input class="senha" type="password" placeholder="Senha" aria-label="Senha">
+          <input class="senha" type="password" placeholder="Repita a senha" aria-label="Repita a senha">
+          <button class="baixar" type="button">Baixar minha-conta.txt</button>
+          <button class="sair" type="button">Sair</button>
+        </section>
+      </div>
+    </div>
+  </div>
+</main>
+<script>
+const swatches = [
+  ["Flúor", "#FF4278", "#121217"],
+  ["Página", null, null],
+  ["Tinta", null, null],
+  ["Link", null, null],
+  ["Mudo", null, null],
+  ["Erro", null, null],
+  ["Aviso", null, null],
+  ["Ok", null, null]
+];
+const nomes = ["primary", "background", "foreground", "accent", "muted-foreground", "destructive", "warning", "success"];
+const caixa = document.getElementById("swatches");
+nomes.forEach((nome, i) => {
+  const el = document.createElement("div");
+  el.className = "swatch";
+  el.innerHTML = '<div class="cor"></div><p><strong></strong><span></span></p>';
+  el.querySelector("strong").textContent = swatches[i][0];
+  el.dataset.token = nome;
+  caixa.appendChild(el);
+});
+function pintar() {
+  const cs = getComputedStyle(document.documentElement);
+  caixa.querySelectorAll(".swatch").forEach((el) => {
+    const cor = cs.getPropertyValue("--" + el.dataset.token).trim();
+    el.querySelector(".cor").style.background = cor;
+    el.querySelector("span").textContent = cor;
+  });
+}
+function aplicar(escuro) {
+  document.documentElement.classList.toggle("dark", escuro);
+  const btn = document.getElementById("tema");
+  btn.setAttribute("aria-pressed", String(escuro));
+  btn.textContent = escuro ? "Ver tema claro" : "Ver tema escuro";
+  pintar();
+}
+document.getElementById("tema").addEventListener("click", () => {
+  aplicar(!document.documentElement.classList.contains("dark"));
+});
+document.querySelectorAll("[data-reagir]").forEach((btn) => {
+  btn.addEventListener("click", () => {
+    const picker = btn.parentElement.nextElementSibling;
+    const abre = picker.hasAttribute("hidden");
+    picker.toggleAttribute("hidden", !abre);
+    btn.setAttribute("aria-expanded", String(abre));
+  });
+});
+document.querySelectorAll("[data-tab]").forEach((tab) => {
+  tab.addEventListener("click", () => {
+    document.querySelectorAll("[data-tab]").forEach((t) => t.setAttribute("aria-selected", "false"));
+    tab.setAttribute("aria-selected", "true");
+    ["d-feed", "d-boas", "d-conta"].forEach((id) => {
+      document.getElementById(id).hidden = id !== tab.dataset.tab;
+    });
+  });
+});
+const avatares = [
+  ["#BA3912", "VR", "Vermelhão"],
+  ["#935F06", "ÂM", "Âmbar"],
+  ["#157955", "VD", "Verde"],
+  ["#117888", "TE", "Teal"],
+  ["#1E4CB8", "AZ", "Azul"],
+  ["#622DBE", "VI", "Violeta"],
+  ["#97357A", "AM", "Ameixa"]
+];
+const faixa = document.getElementById("avatares");
+avatares.forEach(([cor, ini, nome]) => {
+  const p = document.createElement("div");
+  p.className = "pessoa";
+  p.innerHTML = '<div class="avatar"></div><span></span>';
+  p.querySelector(".avatar").style.background = cor;
+  p.querySelector(".avatar").textContent = ini;
+  p.querySelector("span").textContent = nome;
+  faixa.appendChild(p);
+});
+aplicar(location.hash === "#escuro");
+</script>
+</body>
+</html>

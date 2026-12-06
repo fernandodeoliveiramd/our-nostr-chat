@@ -1,0 +1,179 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --radius: 0.625rem;
+    --type-rem: 1rem;
+
+    /* Superfícies e Texto — Identidade Flúor (Tema Claro) */
+    --background: 0 0% 100%;
+    --foreground: 250 8% 11%;
+    --card: 0 0% 100%;
+    --card-foreground: 250 8% 11%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 250 8% 11%;
+
+    /* Ações e Destaques */
+    --primary: 343 100% 63%;
+    --primary-foreground: 250 14% 8%;
+    --secondary: 240 6% 94%;
+    --secondary-foreground: 250 8% 11%;
+    --muted: 240 8% 96%;
+    --muted-foreground: 247 6% 34%;
+    --accent: 328 80% 30%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 4 80% 40%;
+    --destructive-foreground: 0 0% 100%;
+
+    /* Bordas e Foco */
+    --border: 240 6% 89%;
+    --input: 245 5% 46%;
+    --ring: 250 14% 8%;
+
+    /* Estados e Marca Flúor */
+    --status-success: #0c6e4a;
+    --status-warning: #854700;
+    --status-warning-bg: rgba(133, 71, 0, 0.12);
+    --surface-gradient-top: #ff4278;
+    --surface-gradient-bottom: #ff4278;
+    --welcome-accent: #ff4278;
+    --backup-ink: #854700;
+
+    /* 7 Cores de Avatar (harmonizadas com Flúor, iniciais brancas >= 5.16:1) */
+    --avatar-0: #ba3912;
+    --avatar-1: #935f06;
+    --avatar-2: #157955;
+    --avatar-3: #117888;
+    --avatar-4: #1e4cb8;
+    --avatar-5: #622dbe;
+    --avatar-6: #97357a;
+
+    /* Sombras */
+    --shadow-xs: 0 1px 2px rgb(18 18 23 / 0.06);
+    --shadow-card: 0 8px 24px -6px rgb(18 18 23 / 0.08),
+      0 2px 6px rgb(18 18 23 / 0.04);
+    --shadow-welcome: 0 18px 40px rgb(18 18 23 / 0.16);
+    --shadow-popover: 0 8px 24px rgb(18 18 23 / 0.12);
+    --shadow-fab: 0 10px 24px -6px rgb(255 66 120 / 0.45),
+      0 4px 10px rgb(18 18 23 / 0.2);
+
+    /* Pílula de reação ativa e seleção */
+    --reacao-ativa-bg: rgb(255 66 120 / 0.16);
+    --selecao-bg: rgb(255 66 120 / 0.28);
+  }
+
+  .dark {
+    /* Superfícies e Texto — Identidade Flúor (Tema Escuro) */
+    --background: 240 6% 7%;
+    --foreground: 270 22% 96%;
+    --card: 240 5% 11%;
+    --card-foreground: 270 22% 96%;
+    --popover: 240 5% 14%;
+    --popover-foreground: 270 22% 96%;
+
+    /* Ações e Destaques */
+    --primary: 343 100% 63%;
+    --primary-foreground: 250 14% 8%;
+    --secondary: 240 4% 18%;
+    --secondary-foreground: 270 22% 96%;
+    --muted: 240 4% 16%;
+    --muted-foreground: 260 10% 78%;
+    --accent: 328 100% 78%;
+    --accent-foreground: 250 14% 8%;
+    --destructive: 8 95% 68%;
+    --destructive-foreground: 8 50% 12%;
+
+    /* Bordas e Foco */
+    --border: 240 4% 20%;
+    --input: 240 4% 46%;
+    --ring: 0 0% 100%;
+
+    /* Estados e Marca Flúor */
+    --status-success: #59cf98;
+    --status-warning: #f8b44f;
+    --status-warning-bg: rgba(248, 180, 79, 0.16);
+    --surface-gradient-top: #ff4278;
+    --surface-gradient-bottom: #ff4278;
+    --welcome-accent: #ff4278;
+    --backup-ink: #f8b44f;
+
+    /* Sombras */
+    --shadow-card: 0 8px 24px -8px rgb(0 0 0 / 0.5);
+    --shadow-welcome: 0 18px 40px rgb(0 0 0 / 0.45);
+    --shadow-popover: 0 8px 24px rgb(0 0 0 / 0.4);
+
+    /* Pílula de reação ativa e seleção */
+    --reacao-ativa-bg: rgb(255 66 120 / 0.24);
+    --selecao-bg: rgb(255 66 120 / 0.4);
+  }
+
+  * {
+    border-color: hsl(var(--border));
+  }
+
+  html.dark {
+    color-scheme: dark;
+  }
+
+  body {
+    background-color: hsl(var(--background));
+    color: hsl(var(--foreground));
+    font-family: "Inter Variable", Inter, "Avenir Next", "Segoe UI", system-ui,
+      -apple-system, sans-serif;
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+    font-variant-emoji: unicode;
+    min-width: 360px;
+    overflow-x: hidden;
+  }
+
+  ::selection {
+    background-color: var(--selecao-bg);
+    color: hsl(var(--foreground));
+  }
+
+  :where(button, a[href], input, textarea, [tabindex]):focus-visible {
+    outline: 2px solid hsl(var(--ring));
+    outline-offset: 2px;
+  }
+
+  button:not(:disabled),
+  a[href],
+  [role="button"]:not([aria-disabled="true"]) {
+    cursor: pointer;
+  }
+}
+
+.bg-reacao-ativa {
+  background-color: var(--reacao-ativa-bg);
+}
+
+.btn-fluor {
+  background-color: hsl(var(--primary));
+  color: hsl(var(--primary-foreground));
+  transition: transform 150ms ease, filter 150ms ease;
+}
+
+.btn-fluor:hover:not(:disabled) {
+  background-image: linear-gradient(
+    rgb(18 18 23 / 0.06),
+    rgb(18 18 23 / 0.06)
+  );
+}
+
+.btn-fluor:active:not(:disabled) {
+  transform: scale(0.99);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
